@@ -6,7 +6,7 @@
   "icons": [
     {
       "src": "IMG-20261206-WA0049.jpg",
-      "sizes": "512x512",
+      "sizes": "any",
       "type": "image/jpeg"
     }
   ]
