@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Mie Hotplate Gachoor</title>   <link rel="icon" href="IMG-20261206-WA0000.jpg">
-  <link rel="apple-touch-icon" href="IMG-20261206-WA0049.jpg.jpg">
+  <title>Admin Mie Hotplate Gachoor</title>
+  <link rel="icon" href="IMG-20261206-WA0049.jpg">
+  <link rel="apple-touch-icon" href="IMG-20261206-WA0049.jpg">
   <link rel="manifest" href="manifest.json">
-  
+  <script src="https://jsdelivr.net"></script>
   <style>
     body { font-family: sans-serif; background: #f4f6f8; margin: 0; padding: 12px; }
     .box { background: #fff; padding: 15px; border-radius: 8px; max-width: 720px; margin: auto; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
     h2 { margin: 0 0 10px 0; font-size: 18px; color: #007bff; text-align: center; }
+    .status-cloud { text-align: center; font-size: 11px; color: #198754; margin-bottom: 8px; font-weight: bold; }
     input, select, button { width: 100%; padding: 9px; margin: 5px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
     button { background: #007bff; color: #fff; border: none; font-weight: bold; }
     .jam-banner { background: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 8px 10px; border-radius: 5px; font-size: 13px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
@@ -37,10 +39,9 @@
   </style>
 </head>
 <body>
-
 <div class="box">
-  <h2>MIE HOTPLATE GACHOOR</h2>
-
+  <h2>ADMIN - MIE HOTPLATE GACHOOR</h2>
+  <div id="statCloud" class="status-cloud">🟢 Terhubung ke Server Owner</div>
   <div class="jam-banner">
     <span>🕒 <b id="teksJam">Jam Operasional: 08:00 - 21:00 WIB</b></span>
     <button onclick="bukaEditJam()">Ubah</button>
@@ -50,241 +51,72 @@
     <input id="inputJam" placeholder="Contoh: Senin - Minggu, 09:00 - 22:00 WIB">
     <button onclick="simpanJam()" style="background:#198754;">Simpan Jam</button>
   </div>
-
   <div class="tab">
     <button id="b1" class="on" onclick="tab(1)">Stok & Kasir</button>
-    <button id="b2" onclick="tab(2)">Absensi Karyawan</button>
+    <button id="b2" class="tab-btn" onclick="tab(2)">Absensi Karyawan</button>
   </div>
-
-  <!-- TAB 1: KASIR -->
   <div id="p1">
     <input id="nama" placeholder="Nama Barang / Menu">
     <input id="stok" type="number" placeholder="Jumlah">
     <input id="harga" type="number" placeholder="Harga Satuan">
     <select id="bayar" onchange="qris()">
-      <option value="Cash">Cash</option>
-      <option value="QRIS">QRIS</option>
-      <option value="Bank">Transfer Bank</option>
+      <option value="Cash">Cash</option><option value="QRIS">QRIS</option><option value="Bank">Transfer Bank</option>
     </select>
     <div id="boxQris" class="qris hide">
       <b>Scan QRIS MIE HOTPLATE GACHOOR</b><br>
       <img src="IMG_20261207_093443_567.jpg" alt="QRIS Toko" style="width:200px; margin-top:8px; border-radius:6px; border:1px solid #ccc;">
     </div>
-    <button onclick="addBrg()">+ Simpan Barang</button>
-
-    <div class="info">
-      <b id="totAll">Total: Rp 0</b><br>
-      <small id="totSub">Cash: Rp 0 | QRIS: Rp 0 | Bank: Rp 0</small>
-    </div>
-
-    <div class="grup">
-      <button class="wa" onclick="waBrg()">Kirim WA</button>
-      <button class="xl" onclick="xlBrg()">Unduh Excel</button>
-    </div>
+    <button id="btnSimpanBrg" onclick="addBrg()">+ Simpan & Kirim ke Owner</button>
+    <div class="info"><b id="totAll">Total: Rp 0</b><br><small id="totSub">Cash: Rp 0 | QRIS: Rp 0 | Bank: Rp 0</small></div>
+    <div class="grup"><button class="wa" onclick="waBrg()">Kirim WA</button><button class="xl" onclick="xlBrg()">Unduh Excel</button></div>
     <input id="cari" onkeyup="drawBrg()" placeholder="Cari barang / metode bayar...">
-    <div class="scroll">
-      <table><thead><tr><th>Barang</th><th>Jml</th><th>Harga</th><th>Bayar</th><th>Subtotal</th><th>Aksi</th></tr></thead><tbody id="tb1"></tbody></table>
-    </div>
+    <div class="scroll"><table><thead><tr><th>Barang</th><th>Jml</th><th>Harga</th><th>Bayar</th><th>Subtotal</th><th>Aksi</th></tr></thead><tbody id="tb1"></tbody></table></div>
   </div>
-
-  <!-- TAB 2: ABSENSI -->
   <div id="p2" class="hide">
     <input id="karyawan" placeholder="Nama Karyawan">
     <input id="tgl" type="date">
-    <select id="stat">
-      <option value="Hadir">Hadir</option>
-      <option value="Izin">Izin</option>
-      <option value="Libur">Libur</option>
-    </select>
-
-    <div class="grup-jam">
-      <div><small>Jam Masuk:</small><input id="jamMasuk" type="time"></div>
-      <div><small>Jam Pulang (Opsional):</small><input id="jamPulang" type="time"></div>
-    </div>
-
+    <select id="stat"><option value="Hadir">Hadir</option><option value="Izin">Izin</option><option value="Libur">Libur</option></select>
+    <div class="grup-jam"><div><small>Jam Masuk:</small><input id="jamMasuk" type="time"></div><div><small>Jam Pulang (Opsional):</small><input id="jamPulang" type="time"></div></div>
     <input id="ket" placeholder="Catatan (Shift / Alasan)">
-    <button onclick="addAbs()">+ Simpan Absensi</button>
-
+    <button id="btnSimpanAbs" onclick="addAbs()">+ Simpan Absensi</button>
     <div class="info" style="background:#f0fff4;border-color:#198754">
-      <select id="periode" onchange="drawAbs()">
-        <option value="bulan">Laporan Bulan Ini (1 Bulan)</option>
-        <option value="minggu">Laporan Mingguan (7 Hari)</option>
-        <option value="semua">Semua Riwayat</option>
-      </select>
+      <select id="periode" onchange="drawAbs()"><option value="bulan">Laporan Bulan Ini (1 Bulan)</option><option value="minggu">Laporan Mingguan (7 Hari)</option><option value="semua">Semua Riwayat</option></select>
       <b id="rekap">Hadir: 0 | Izin: 0 | Libur: 0</b>
     </div>
-
-    <div class="grup">
-      <button class="wa" onclick="waAbs()">Kirim WA Absen</button>
-      <button class="xl" onclick="xlAbs()">Excel Absen</button>
-    </div>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>Tanggal</th><th>Nama</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Catatan</th><th>Aksi</th></tr></thead>
-        <tbody id="tb2"></tbody>
-      </table>
-    </div>
+    <div class="grup"><button class="wa" onclick="waAbs()">Kirim WA Absen</button><button class="xl" onclick="xlAbs()">Excel Absen</button></div>
+    <div class="scroll"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="tb2"></tbody></table></div>
   </div>
 </div>
-
 <script>
+const SB_URL = "https://supabase.co";
+const SB_KEY = "sb_publishable__OlLe7SqZ5AtRnA7vbSTkg_nPtJAi_S";
+const db = supabase.createClient(SB_URL, SB_KEY);
 let brg = [], abs = [], jamOps = "08:00 - 21:00 WIB";
-try {
-  brg = JSON.parse(localStorage.getItem("dataStokAdmin")) || [];
-  abs = JSON.parse(localStorage.getItem("dataAbsenAdmin")) || [];
-  if (localStorage.getItem("jamOpsAdmin")) jamOps = localStorage.getItem("jamOpsAdmin");
-} catch(e){}
-
+try { if (localStorage.getItem("jamOpsAdmin")) jamOps = localStorage.getItem("jamOpsAdmin"); } catch(e){}
 document.getElementById("teksJam").innerText = "Jam Operasional: " + jamOps;
-
-function jamSekarang() {
-  const d = new Date();
-  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-}
-
-function isiWaktuOtomatis() {
-  const d = new Date();
-  document.getElementById("tgl").value = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  document.getElementById("jamMasuk").value = jamSekarang();
-  document.getElementById("jamPulang").value = "";
-}
-
-function bukaEditJam() {
-  const box = document.getElementById("boxEditJam");
-  box.className = box.className.includes("hide") ? "jam-edit" : "jam-edit hide";
-  document.getElementById("inputJam").value = jamOps;
-}
-
-function simpanJam() {
-  const val = document.getElementById("inputJam").value.trim();
-  if (!val) return alert("Isi jam operasional!");
-  jamOps = val;
-  try { localStorage.setItem("jamOpsAdmin", jamOps); } catch(e){}
-  document.getElementById("teksJam").innerText = "Jam Operasional: " + jamOps;
-  document.getElementById("boxEditJam").className = "jam-edit hide";
-}
-
 const rp = n => "Rp " + Number(n).toLocaleString("id-ID");
-
-function tab(n) {
-  document.getElementById("p1").className = n === 1 ? "" : "hide";
-  document.getElementById("p2").className = n === 2 ? "" : "hide";
-  document.getElementById("b1").className = n === 1 ? "on" : "";
-  document.getElementById("b2").className = n === 2 ? "on" : "";
-  if (n === 1) drawBrg();
-  else { isiWaktuOtomatis(); drawAbs(); }
-}
-
-function qris() {
-  document.getElementById("boxQris").className = document.getElementById("bayar").value === "QRIS" ? "qris" : "qris hide";
-}
-
-function save() {
-  try {
-    localStorage.setItem("dataStokAdmin", JSON.stringify(brg));
-    localStorage.setItem("dataAbsenAdmin", JSON.stringify(abs));
-  } catch(e){}
-}
-
-function drawBrg() {
-  let h = "", all = 0, c = 0, q = 0, b = 0;
-  const k = document.getElementById("cari").value.toLowerCase();
-  brg.forEach((d, i) => {
-    const m = d.metode || "Cash", s = d.stok * d.harga;
-    all += s;
-    if (m === "Cash") c += s; else if (m === "QRIS") q += s; else b += s;
-    if (d.nama.toLowerCase().includes(k) || m.toLowerCase().includes(k)) {
-      h += `<tr><td>${d.nama}</td><td><button class="mini" onclick="upd(${i},-1)">-</button> ${d.stok} <button class="mini" onclick="upd(${i},1)">+</button></td><td>${rp(d.harga)}</td><td>${m}</td><td>${rp(s)}</td><td><button class="del" onclick="delBrg(${i})">X</button></td></tr>`;
-    }
-  });
-  document.getElementById("tb1").innerHTML = h;
-  document.getElementById("totAll").innerText = "Total: " + rp(all);
-  document.getElementById("totSub").innerText = `Cash: ${rp(c)} | QRIS: ${rp(q)} | Bank: ${rp(b)}`;
-}
-
-function addBrg() {
-  const nama = document.getElementById("nama").value.trim();
-  const stok = +document.getElementById("stok").value;
-  const harga = +document.getElementById("harga").value;
-  const metode = document.getElementById("bayar").value;
-  if (!nama || stok <= 0 || harga <= 0) return alert("Lengkapi data!");
-  brg.push({ nama, stok, harga, metode });
-  save(); drawBrg();
-  document.getElementById("nama").value = document.getElementById("stok").value = document.getElementById("harga").value = "";
-}
-
-function upd(i, n) { if (brg[i].stok + n >= 0) { brg[i].stok += n; save(); drawBrg(); } }
-function delBrg(i) { brg.splice(i, 1); save(); drawBrg(); }
-
-function getAbs() {
-  const p = document.getElementById("periode").value, now = new Date();
-  return abs.map((d, i) => ({ d, i })).filter(x => {
-    const t = new Date(x.d.tgl);
-    if (p === "minggu") return (now - t) / 86400000 <= 7 && (now - t) / 86400000 >= -1;
-    if (p === "bulan") return t.getMonth() === now.getMonth() && t.getFullYear() === now.getFullYear();
-    return true;
-  });
-}
-
-function drawAbs() {
-  let h = "", hdr = 0, izn = 0, lbr = 0;
-  getAbs().forEach(x => {
-      if (x.d.status === "Hadir") hdr++; else if (x.d.status === "Izin") izn++; else lbr++;
-    const jMasuk = x.d.masuk || "-", jPulang = x.d.pulang || "-";
-    const tombolPulang = (x.d.status === "Hadir" && jPulang === "-") ? `<button class="plg" onclick="setPulang(${x.i})">Pulang</button>` : "";
-    h += `<tr><td>${x.d.tgl}</td><td><b>${x.d.nama}</b></td><td>${x.d.status}</td><td>${jMasuk}</td><td>${jPulang}</td><td>${x.d.ket}</td><td>${tombolPulang}<button class="del" onclick="delAbs(${x.i})">X</button></td></tr>`;
-  });
-  document.getElementById("tb2").innerHTML = h;
-  document.getElementById("rekap").innerText = `Hadir: ${hdr} | Izin: ${izn} | Libur: ${lbr}`;
-}
-
-function addAbs() {
-  const nama = document.getElementById("karyawan").value.trim();
-  const tgl = document.getElementById("tgl").value;
-  const status = document.getElementById("stat").value;
-  const masuk = status === "Hadir" ? (document.getElementById("jamMasuk").value || "-") : "-";
-  const pulang = status === "Hadir" ? (document.getElementById("jamPulang").value || "-") : "-";
-  const ket = document.getElementById("ket").value.trim() || "-";
-  if (!nama || !tgl) return alert("Isi nama & tanggal!");
-  abs.push({ nama, tgl, status, masuk, pulang, ket });
-  save(); drawAbs();
-  document.getElementById("karyawan").value = document.getElementById("ket").value = "";
-  isiWaktuOtomatis();
-}
-
-function setPulang(i) { abs[i].pulang = jamSekarang(); save(); drawAbs(); }
-function delAbs(i) { abs.splice(i, 1); save(); drawAbs(); }
-
-function waBrg() {
-  let t = `*LAPORAN KASIR - MIE HOTPLATE GACHOOR*\nJam Ops: ${jamOps}\n` + brg.map((d, i) => `${i+1}. ${d.nama} [${d.metode||"Cash"}] (${d.stok}x) = ${rp(d.stok*d.harga)}`).join("\n");
-  t += `\n*${document.getElementById("totAll").innerText}*\n${document.getElementById("totSub").innerText}`;
-  window.open("https://wa.me" + encodeURIComponent(t));
-}
-
-function xlBrg() {
-  let c = "No,Barang,Jumlah,Harga,Metode,Subtotal\n" + brg.map((d, i) => `${i+1},"${d.nama}",${d.stok},${d.harga},"${d.metode||"Cash"}",${d.stok*d.harga}`).join("\n");
-  dl(c, "Kasir_MieHotplateGachoor.csv");
-}
-
-function waAbs() {
-  const list = getAbs();
-  let t = `*LAPORAN ABSENSI - MIE HOTPLATE GACHOOR*\nJam Ops: ${jamOps}\n` + list.map((x, i) => `${i+1}. ${x.d.tgl} | ${x.d.nama}: ${x.d.status} (Masuk: ${x.d.masuk||"-"}, Pulang: ${x.d.pulang||"-"}) [${x.d.ket}]`).join("\n");
-  t += `\n*${document.getElementById("rekap").innerText}*`;
-  window.open("https://wa.me" + encodeURIComponent(t));
-}
-
-function xlAbs() {
-  let c = "No,Tanggal,Nama,Status,Jam Masuk,Jam Pulang,Catatan\n" + getAbs().map((x, i) => `${i+1},${x.d.tgl},"${x.d.nama}",${x.d.status},${x.d.masuk||"-"},${x.d.pulang||"-"},"${x.d.ket}"`).join("\n");
-  dl(c, "Absensi_MieHotplateGachoor.csv");
-}
-
-function dl(txt, name) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv" }));
-  a.download = name; a.click();
-}
-
-drawBrg();
+function jamSekarang() { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function isiWaktuOtomatis() { const d = new Date(); document.getElementById("tgl").value = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); document.getElementById("jamMasuk").value = jamSekarang(); document.getElementById("jamPulang").value = ""; }
+function bukaEditJam() { const box = document.getElementById("boxEditJam"); box.className = box.className.includes("hide") ? "jam-edit" : "jam-edit hide"; document.getElementById("inputJam").value = jamOps; }
+function simpanJam() { const val = document.getElementById("inputJam").value.trim(); if (!val) return alert("Isi jam operasional!"); jamOps = val; try { localStorage.setItem("jamOpsAdmin", jamOps); } catch(e){} document.getElementById("teksJam").innerText = "Jam Operasional: " + jamOps; document.getElementById("boxEditJam").className = "jam-edit hide"; }
+function tab(n) { document.getElementById("p1").className = n === 1 ? "" : "hide"; document.getElementById("p2").className = n === 2 ? "" : "hide"; document.getElementById("b1").className = n === 1 ? "on" : ""; document.getElementById("b2").className = n === 2 ? "on" : ""; if (n === 1) muatData(); else { isiWaktuOtomatis(); muatData(); } }
+function qris() { document.getElementById("boxQris").className = document.getElementById("bayar").value === "QRIS" ? "qris" : "qris hide"; }
+async function muatData() { const res1 = await db.from("kasir").select("*").order("id", { ascending: false }); if (res1.data) { brg = res1.data; drawBrg(); } const res2 = await db.from("absensi").select("*").order("id", { ascending: false }); if (res2.data) { abs = res2.data; drawAbs(); } }
+function drawBrg() { let h = "", all = 0, c = 0, q = 0, b = 0; const k = document.getElementById("cari").value.toLowerCase(); brg.forEach(d => { const m = d.metode || "Cash", s = d.stok * d.harga; all += s; if (m === "Cash") c += s; else if (m === "QRIS") q += s; else b += s; if (d.nama.toLowerCase().includes(k) || m.toLowerCase().includes(k)) { h += `<tr><td>${d.nama}</td><td><button class="mini" onclick="upd(${d.id},${d.stok-1})">-</button> ${d.stok} <button class="mini" onclick="upd(${d.id},${d.stok+1})">+</button></td><td>${rp(d.harga)}</td><td>${m}</td><td>${rp(s)}</td><td><button class="del" onclick="delBrg(${d.id})">X</button></td></tr>`; } }); document.getElementById("tb1").innerHTML = h; document.getElementById("totAll").innerText = "Total: " + rp(all); document.getElementById("totSub").innerText = `Cash: ${rp(c)} | QRIS: ${rp(q)} | Bank: ${rp(b)}`; }
+async function addBrg() { const nama = document.getElementById("nama").value.trim(), stok = +document.getElementById("stok").value, harga = +document.getElementById("harga").value, metode = document.getElementById("bayar").value; if (!nama || stok <= 0 || harga <= 0) return alert("Lengkapi data!"); document.getElementById("btnSimpanBrg").innerText = "Menyimpan..."; await db.from("kasir").insert([{ nama, stok, harga, metode }]); document.getElementById("btnSimpanBrg").innerText = "+ Simpan & Kirim ke Owner"; document.getElementById("nama").value = document.getElementById("stok").value = document.getElementById("harga").value = ""; muatData(); }
+async function upd(id, stokBaru) { if (stokBaru < 0) return; await db.from("kasir").update({ stok: stokBaru }).eq("id", id); muatData(); }
+async function delBrg(id) { await db.from("kasir").delete().eq("id", id); muatData(); }
+function getAbs() { const p = document.getElementById("periode").value, now = new Date(); return abs.filter(d => { const t = new Date(d.tgl); if (p === "minggu") return (now - t) / 86400000 <= 7 && (now - t) / 86400000 >= -1; if (p === "bulan") return t.getMonth() === now.getMonth() && t.getFullYear() === now.getFullYear(); return true; }); }
+function drawAbs() { let h = "", hdr = 0, izn = 0, lbr = 0; getAbs().forEach(d => { if (d.status === "Hadir") hdr++; else if (d.status === "Izin") izn++; else lbr++; const jMasuk = d.masuk || "-", jPulang = d.pulang || "-"; const tombolPulang = (d.status === "Hadir" && jPulang === "-") ? `<button class="plg" onclick="setPulang(${d.id})">Pulang</button>` : ""; h += `<tr><td>${d.tgl}</td><td><b>${d.nama}</b></td><td>${d.status}</td><td>${jMasuk}</td><td>${jPulang}</td><td>${d.ket}</td><td>${tombolPulang}<button class="del" onclick="delAbs(${d.id})">X</button></td></tr>`; }); document.getElementById("tb2").innerHTML = h; document.getElementById("rekap").innerText = `Hadir: ${hdr} | Izin: ${izn} | Libur: ${lbr}`; }
+async function addAbs() { const nama = document.getElementById("karyawan").value.trim(), tgl = document.getElementById("tgl").value, status = document.getElementById("stat").value, masuk = status === "Hadir" ? (document.getElementById("jamMasuk").value || "-") : "-", pulang = status === "Hadir" ? (document.getElementById("jamPulang").value || "-") : "-", ket = document.getElementById("ket").value.trim() || "-"; if (!nama || !tgl) return alert("Isi nama & tanggal!"); document.getElementById("btnSimpanAbs").innerText = "Menyimpan..."; await db.from("absensi").insert([{ nama, tgl, status, masuk, pulang, ket }]); document.getElementById("btnSimpanAbs").innerText = "+ Simpan Absensi"; document.getElementById("karyawan").value = document.getElementById("ket").value = ""; isiWaktuOtomatis(); muatData(); }
+async function setPulang(id) { await db.from("absensi").update({ pulang: jamSekarang() }).eq("id", id); muatData(); }
+async function delAbs(id) { await db.from("absensi").delete().eq("id", id); muatData(); }
+function waBrg() { let t = `*LAPORAN KASIR - MIE HOTPLATE GACHOOR*\nJam Ops: ${jamOps}\n` + brg.map((d, i) => `${i+1}. ${d.nama} [${d.metode||"Cash"}] (${d.stok}x) = ${rp(d.stok*d.harga)}`).join("\n"); t += `\n*${document.getElementById("totAll").innerText}*\n${document.getElementById("totSub").innerText}`; window.open("https://wa.me" + encodeURIComponent(t)); }
+function xlBrg() { let c = "No,Barang,Jumlah,Harga,Metode,Subtotal\n" + brg.map((d, i) => `${i+1},"${d.nama}",${d.stok},${d.harga},"${d.metode||"Cash"}",${d.stok*d.harga}`).join("\n"); dl(c, "Kasir_MieHotplateGachoor.csv"); }
+function waAbs() { const list = getAbs(); let t = `*LAPORAN ABSENSI - MIE HOTPLATE GACHOOR*\nJam Ops: ${jamOps}\n` + list.map((d, i) => `${i+1}. ${d.tgl} | ${d.nama}: ${d.status} (Masuk: ${d.masuk||"-"}, Pulang: ${d.pulang||"-"}) [${d.ket}]`).join("\n"); t += `\n*${document.getElementById("rekap").innerText}*`; window.open("https://wa.me" + encodeURIComponent(t)); }
+function xlAbs() { let c = "No,Tanggal,Nama,Status,Jam Masuk,Jam Pulang,Catatan\n" + getAbs().map((d, i) => `${i+1},${d.tgl},"${d.nama}",${d.status},${d.masuk||"-"},${d.pulang||"-"},"${d.ket}"`).join("\n"); dl(c, "Absensi_MieHotplateGachoor.csv"); }
+function dl(txt, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv" })); a.download = name; a.click(); }
+muatData();
 </script>
 </body>
 </html>
