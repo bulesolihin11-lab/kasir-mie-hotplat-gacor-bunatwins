@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Mie Hotplate Gachoor</title>
+  <link rel="icon" href="IMG-20261206-WA0049.jpg">
+  <link rel="apple-touch-icon" href="IMG-20261206-WA0049.jpg">
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    body { font-family: sans-serif; background: #1a202c; margin: 0; padding: 12px; color: #333; }
+    .box { background: #fff; padding: 16px; border-radius: 10px; max-width: 720px; margin: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+    h2 { margin: 0 0 6px 0; font-size: 18px; color: #d97706; text-align: center; }
+    .sub-title { text-align: center; font-size: 12px; color: #666; margin-bottom: 14px; }
+    input, select, button { width: 100%; padding: 10px; margin: 6px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+    button { background: #d97706; color: #fff; border: none; font-weight: bold; }
+    .btn-refresh { background: #0d6efd; margin-bottom: 10px; }
+    .tab { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tab button { background: #e2e8f0; color: #1e293b; }
+    .tab button.on { background: #d97706; color: #fff; }
+    .kartu { background: #fffbeb; border-left: 5px solid #d97706; padding: 12px; border-radius: 6px; margin: 10px 0; }
+    .kartu h3 { margin: 4px 0; color: #b45309; font-size: 20px; }
+    .grup { display: flex; gap: 6px; margin: 8px 0; }
+    .wa { background: #25D366; } .xl { background: #198754; }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; white-space: nowrap; }
+    th { background: #1e293b; color: #fff; }
+    .hide { display: none; }
+  </style>
+</head>
+<body>
+  <div id="pPin" class="box" style="max-width:400px; margin-top:40px;">
+    <h2>👑 PANEL OWNER</h2>
+    <div class="sub-title">MIE HOTPLATE GACHOOR</div>
+    <input id="pinInput" type="password" placeholder="Masukkan PIN Owner (8899)">
+    <button onclick="cekPin()">Buka Laporan Toko</button>
+    <p id="errPin" style="color:red; font-size:13px; text-align:center;"></p>
+  </div>
+  <div id="pOwner" class="box hide">
+    <h2>👑 DASHBOARD OWNER</h2>
+    <div class="sub-title">Pantauan Real-Time MIE HOTPLATE GACHOOR</div>
+    <button class="btn-refresh" onclick="muatSemua()">🔄 Perbarui Data Terbaru</button>
+    <div class="tab"><button id="b1" class="on" onclick="tab(1)">💰 Omzet & Stok</button><button id="b2" onclick="tab(2)">📋 Absensi Staf</button></div>
+    <div id="p1">
+      <div class="kartu"><small>Total Omzet / Nilai Barang Tercatat:</small><h3 id="totAll">Rp 0</h3><small id="totSub" style="font-weight:bold;">Cash: Rp 0 | QRIS: Rp 0 | Bank: Rp 0</small></div>
+      <div class="grup"><button class="wa" onclick="waBrg()">Salin / Kirim WA</button><button class="xl" onclick="xlBrg()">Unduh Excel</button></div>
+      <div class="scroll"><table><thead><tr><th>Barang</th><th>Jml</th><th>Harga</th><th>Bayar</th><th>Subtotal</th></tr></thead><tbody id="tb1"></tbody></table></div>
+    </div>
+    <div id="p2" class="hide">
+      <div class="kartu" style="background:#f0fdf4; border-color:#16a34a;">
+        <select id="periode" onchange="drawAbs()"><option value="bulan">Laporan Bulan Ini (1 Bulan)</option><option value="minggu">Laporan Mingguan (7 Hari)</option><option value="semua">Semua Riwayat</option></select>
+        <div id="rekap" style="font-weight:bold; color:#15803d; margin-top:6px;">Hadir: 0 | Izin: 0 | Libur: 0</div>
+      </div>
+      <div class="grup"><button class="wa" onclick="waAbs()">Salin / Kirim WA</button><button class="xl" onclick="xlAbs()">Unduh Excel</button></div>
+      <div class="scroll"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Catatan</th></tr></thead><tbody id="tb2"></tbody></table></div>
+    </div>
+    <button onclick="keluar()" style="background:#64748b; margin-top:16px;">Kunci Panel Owner</button>
+  </div>
+  <script>
+const SB_URL = "https://supabase.co";
+const SB_KEY = "sb_publishable__OlLe7SqZ5AtRnA7vbSTkg_nPtJAi_S";
+const db = supabase.createClient(SB_URL, SB_KEY);
+let brg = [], abs = [];
+const rp = n => "Rp " + Number(n).toLocaleString("id-ID");
+function cekPin() { if (document.getElementById("pinInput").value.trim() === "8899") { document.getElementById("pPin").classList.add("hide"); document.getElementById("pOwner").classList.remove("hide"); muatSemua(); } else { document.getElementById("errPin").innerText = "PIN Owner salah!"; } }
+function keluar() { document.getElementById("pinInput").value = ""; document.getElementById("pOwner").classList.add("hide"); document.getElementById("pPin").classList.remove("hide"); }
+function tab(n) { document.getElementById("p1").className = n === 1 ? "" : "hide"; document.getElementById("p2").className = n === 2 ? "" : "hide"; document.getElementById("b1").className = n === 1 ? "on" : ""; document.getElementById("b2").className = n === 2 ? "on" : ""; }
+async function muatSemua() { const r1 = await db.from("kasir").select("*").order("id", { ascending: false }); if (r1.data) { brg = r1.data; drawBrg(); } const r2 = await db.from("absensi").select("*").order("id", { ascending: false }); if (r2.data) { abs = r2.data; drawAbs(); } }
+function drawBrg() { let h = "", all = 0, c = 0, q = 0, b = 0; brg.forEach(d => { const m = d.metode || "Cash", s = d.stok * d.harga; all += s; if (m === "Cash") c += s; else if (m === "QRIS") q += s; else b += s; h += `<tr><td><b>${d.nama}</b></td><td>${d.stok}</td><td>${rp(d.harga)}</td><td>${m}</td><td><b>${rp(s)}</b></td></tr>`; }); document.getElementById("tb1").innerHTML = h; document.getElementById("totAll").innerText = rp(all); document.getElementById("totSub").innerText = `Cash: ${rp(c)} | QRIS: ${rp(q)} | Bank: ${rp(b)}`; }
+function getAbs() { const p = document.getElementById("periode").value, now = new Date(); return abs.filter(d => { const t = new Date(d.tgl); if (p === "minggu") return (now - t) / 86400000 <= 7 && (now - t) / 86400000 >= -1; if (p === "bulan") return t.getMonth() === now.getMonth() && t.getFullYear() === now.getFullYear(); return true; }); }
+function drawAbs() { let h = "", hdr = 0, izn = 0, lbr = 0; getAbs().forEach(d => { if (d.status === "Hadir") hdr++; else if (d.status === "Izin") izn++; else lbr++; h += `<tr><td>${d.tgl}</td><td><b>${d.nama}</b></td><td>${d.status}</td><td>${d.masuk||"-"}</td><td>${d.pulang||"-"}</td><td>${d.ket}</td></tr>`; }); document.getElementById("tb2").innerHTML = h; document.getElementById("rekap").innerText = `Hadir: ${hdr} | Izin: ${izn} | Libur: ${lbr}`; }
+function waBrg() { let t = `*REKAP OWNER - MIE HOTPLATE GACHOOR*\n` + brg.map((d, i) => `${i+1}. ${d.nama} [${d.metode||"Cash"}] (${d.stok}x) = ${rp(d.stok*d.harga)}`).join("\n"); t += `\n*TOTAL: ${document.getElementById("totAll").innerText}*\n${document.getElementById("totSub").innerText}`; window.open("https://wa.me" + encodeURIComponent(t)); }
+function xlBrg() { let c = "No,Barang,Jumlah,Harga,Metode,Subtotal\n" + brg.map((d, i) => `${i+1},"${d.nama}",${d.stok},${d.harga},"${d.metode||"Cash"}",${d.stok*d.harga}`).join("\n"); dl(c, "Owner_Kasir_Gachoor.csv"); }
+function waAbs() { let t = `*REKAP ABSENSI OWNER - MIE HOTPLATE GACHOOR*\n` + getAbs().map((d, i) => `${i+1}. ${d.tgl} | ${d.nama}: ${d.status} (Masuk: ${d.masuk||"-"}, Pulang: ${d.pulang||"-"})`).join("\n"); t += `\n*${document.getElementById("rekap").innerText}*`; window.open("https://wa.me" + encodeURIComponent(t)); }
+function xlAbs() { let c = "No,Tanggal,Nama,Status,Jam Masuk,Jam Pulang,Catatan\n" + getAbs().map((d, i) => `${i+1},${d.tgl},"${d.nama}",${d.status},${d.masuk||"-"},${d.pulang||"-"},"${d.ket}"`).join("\n"); dl(c, "Owner_Absensi_Gachoor.csv"); }
+function dl(txt, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv" })); a.download = name; a.click(); }
+</script>
+</body>
+</html>
