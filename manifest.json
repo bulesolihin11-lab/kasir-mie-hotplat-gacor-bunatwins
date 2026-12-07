@@ -1,0 +1,13 @@
+{
+  "name": "Admin Mie Hotplate Gachoor",
+  "short_name": "Kasir Gachoor",
+  "start_url": "./",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "IMG-20261206-WA0049.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
